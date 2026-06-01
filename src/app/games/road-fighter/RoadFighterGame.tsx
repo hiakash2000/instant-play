@@ -21,8 +21,11 @@ const ACCEL_PER_SCORE = 0.012;
 const STRIPE_GAP = 48;
 const SPAWN_MIN = 26;
 const SPAWN_MAX = 60;
+// Only an overtake of a car this close (center-to-center) plays the whoosh —
+// a car passing far across the road shouldn't make a sound.
+const OVERTAKE_ADJACENT = CAR_W * 2;
 
-type Enemy = { x: number; y: number; speed: number; tint: number };
+type Enemy = { x: number; y: number; speed: number; tint: number; passed: boolean };
 type Phase = "idle" | "playing" | "over";
 
 export default function RoadFighterGame() {
@@ -78,8 +81,18 @@ export default function RoadFighterGame() {
       const speed = BASE_SCROLL + scoreRef.current * ACCEL_PER_SCORE;
       stripeOffset.current = (stripeOffset.current + speed) % STRIPE_GAP;
 
+      let overtook = false;
       for (const e of enemies.current) {
         e.y += e.speed + speed * 0.35;
+        // The car has slipped below the player without being hit — overtaken.
+        // Only sound it if it passed close by (an adjacent lane).
+        if (!e.passed && e.y >= PLAYER_Y) {
+          e.passed = true;
+          const centerDist = Math.abs(
+            e.x + CAR_W / 2 - (playerX.current + CAR_W / 2),
+          );
+          if (centerDist <= OVERTAKE_ADJACENT) overtook = true;
+        }
       }
       enemies.current = enemies.current.filter((e) => e.y < HEIGHT + CAR_H);
 
@@ -91,6 +104,7 @@ export default function RoadFighterGame() {
           y: -CAR_H,
           speed: 1.2 + Math.random() * 2.2,
           tint: Math.random() > 0.5 ? 1 : 0,
+          passed: false,
         });
         const gap = SPAWN_MIN + Math.random() * (SPAWN_MAX - SPAWN_MIN);
         nextSpawn.current = tickCount.current + Math.floor(gap);
@@ -115,6 +129,10 @@ export default function RoadFighterGame() {
         playSound("crash");
         setPhase("over");
         return;
+      }
+
+      if (overtook) {
+        playSound("whoosh");
       }
 
       if (tickCount.current % 6 === 0) {

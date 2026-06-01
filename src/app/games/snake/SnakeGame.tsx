@@ -249,14 +249,19 @@ export default function SnakeGame() {
   const foodKey = `${food.x},${food.y}`;
 
   return (
-    <div className="grid gap-10 px-4 sm:px-0 lg:grid-cols-[auto_1fr]">
+    <div className="flex flex-col gap-8 px-4 sm:px-0">
       <div className="flex flex-col gap-4">
         <div
           onPointerDown={onBoardPointerDown}
           onPointerUp={onBoardPointerUp}
           onPointerCancel={() => (touchStartRef.current = null)}
-          className="relative w-full min-w-[360px] max-w-[640px] border border-line bg-surface touch-none select-none"
-          style={{ aspectRatio: `${COLS} / ${ROWS}`, touchAction: "none" }}
+          className="relative mx-auto w-full min-w-[360px] border border-line bg-surface touch-none select-none"
+          style={{
+            aspectRatio: `${COLS} / ${ROWS}`,
+            // Fill the width but keep the board within the viewport height.
+            maxWidth: `calc(82vh * ${COLS} / ${ROWS})`,
+            touchAction: "none",
+          }}
         >
           <div
             className="grid h-full w-full"

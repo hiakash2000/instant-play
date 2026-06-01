@@ -210,9 +210,9 @@ export default function DuelGame() {
   }, [phase, fire]);
 
   return (
-    <div className="grid gap-10 px-4 sm:px-0 lg:grid-cols-[auto_1fr]">
+    <div className="flex flex-col gap-8 px-4 sm:px-0">
       <div className="flex flex-col gap-4">
-        <ResponsivePlayfield width={WIDTH} height={HEIGHT}>
+        <ResponsivePlayfield maximize width={WIDTH} height={HEIGHT}>
         <button
           type="button"
           onPointerDown={(e) => {

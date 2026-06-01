@@ -10,6 +10,7 @@ export type SoundKind =
   | "explode"
   | "score"
   | "collect"
+  | "whoosh"
   | "crash"
   | "win"
   | "lose"
@@ -130,6 +131,16 @@ export function playSound(kind: SoundKind) {
       gain.gain.setValueAtTime(0.1, now);
       gain.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
       stopAt = now + 0.15;
+      break;
+    case "whoosh":
+      // Down-sweeping "vroom" — a car zipping past (Doppler drop).
+      osc.type = "sawtooth";
+      osc.frequency.setValueAtTime(540, now);
+      osc.frequency.exponentialRampToValueAtTime(170, now + 0.2);
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.exponentialRampToValueAtTime(0.1, now + 0.05);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+      stopAt = now + 0.26;
       break;
     case "crash":
       osc.type = "square";

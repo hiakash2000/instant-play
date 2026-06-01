@@ -149,14 +149,17 @@ export default function CatsGame() {
     const board = boardRef.current;
     if (board) {
       const r = board.getBoundingClientRect();
+      // The board is scaled by ResponsivePlayfield, so a cell is rect.width /
+      // size on screen, not the native CELL.
+      const cell = r.width / size;
       if (
         ev.clientX >= r.left &&
         ev.clientX <= r.right &&
         ev.clientY >= r.top &&
         ev.clientY <= r.bottom
       ) {
-        const gx = Math.round((ev.clientX - r.left) / CELL - drag.offX);
-        const gy = Math.round((ev.clientY - r.top) / CELL - drag.offY);
+        const gx = Math.round((ev.clientX - r.left) / cell - drag.offX);
+        const gy = Math.round((ev.clientY - r.top) / cell - drag.offY);
         tryPlace(drag.id, gx, gy);
       }
     }
@@ -168,27 +171,32 @@ export default function CatsGame() {
     (p) => !(p.id in placed) && drag?.id !== p.id,
   );
 
+  // Visual cell size of the (possibly scaled) board; falls back to native CELL
+  // until a drag measures the board.
+  let cellPx = CELL;
+
   let previewCell: { x: number; y: number } | null = null;
   if (drag && containerRef.current && boardRef.current) {
     const rc = containerRef.current.getBoundingClientRect();
     const rb = boardRef.current.getBoundingClientRect();
+    cellPx = rb.width / size;
     const localX = drag.px - (rb.left - rc.left);
     const localY = drag.py - (rb.top - rc.top);
     if (
       localX >= 0 &&
       localY >= 0 &&
-      localX <= size * CELL &&
-      localY <= size * CELL
+      localX <= rb.width &&
+      localY <= rb.height
     ) {
       previewCell = {
-        x: Math.round(localX / CELL - drag.offX),
-        y: Math.round(localY / CELL - drag.offY),
+        x: Math.round(localX / cellPx - drag.offX),
+        y: Math.round(localY / cellPx - drag.offY),
       };
     }
   }
 
   return (
-    <div className="grid gap-10 px-4 sm:px-0 lg:grid-cols-[auto_1fr]">
+    <div className="flex flex-col gap-8 px-4 sm:px-0">
       <div
         ref={containerRef}
         className="relative flex flex-col gap-4 select-none touch-none"
@@ -196,7 +204,7 @@ export default function CatsGame() {
         onPointerUp={onPointerUp}
         onPointerCancel={() => setDrag(null)}
       >
-        <ResponsivePlayfield width={size * CELL} height={size * CELL}>
+        <ResponsivePlayfield maximize width={size * CELL} height={size * CELL}>
         <div
           ref={boardRef}
           className="relative h-full w-full border border-line bg-surface"
@@ -232,20 +240,12 @@ export default function CatsGame() {
                   beginDrag(id, e, offX, offY);
                 }}
               >
-                {piece.cells.map((c, i) => (
-                  <span
-                    key={i}
-                    className="absolute"
-                    style={{
-                      left: c.dx * CELL + 2,
-                      top: c.dy * CELL + 2,
-                      width: CELL - 4,
-                      height: CELL - 4,
-                      background: CAT_COLORS[id % CAT_COLORS.length],
-                      opacity: 0.85,
-                    }}
-                  />
-                ))}
+                <CatPiece
+                  cells={piece.cells}
+                  cell={CELL}
+                  color={CAT_COLORS[id % CAT_COLORS.length]}
+                  opacity={0.9}
+                />
               </button>
             );
           })}
@@ -316,20 +316,15 @@ export default function CatsGame() {
                   beginDrag(piece.id, e, 0.5, 0.5);
                 }}
               >
-                {piece.cells.map((c, i) => (
-                  <span
-                    key={i}
-                    className="absolute"
-                    style={{
-                      left: (c.dx - b.minX) * TRAY_CELL,
-                      top: (c.dy - b.minY) * TRAY_CELL,
-                      width: TRAY_CELL - 2,
-                      height: TRAY_CELL - 2,
-                      background: CAT_COLORS[piece.id % CAT_COLORS.length],
-                      opacity: 0.75,
-                    }}
-                  />
-                ))}
+                <CatPiece
+                  cells={piece.cells.map((c) => ({
+                    dx: c.dx - b.minX,
+                    dy: c.dy - b.minY,
+                  }))}
+                  cell={TRAY_CELL}
+                  color={CAT_COLORS[piece.id % CAT_COLORS.length]}
+                  gap={2}
+                />
               </button>
             );
           })}
@@ -343,23 +338,15 @@ export default function CatsGame() {
             aria-hidden
             className="pointer-events-none absolute"
             style={{
-              left: drag.px - drag.offX * CELL,
-              top: drag.py - drag.offY * CELL,
+              left: drag.px - drag.offX * cellPx,
+              top: drag.py - drag.offY * cellPx,
             }}
           >
-            {draggingPiece.cells.map((c, i) => (
-              <span
-                key={i}
-                className="absolute"
-                style={{
-                  left: c.dx * CELL + 2,
-                  top: c.dy * CELL + 2,
-                  width: CELL - 4,
-                  height: CELL - 4,
-                  background: CAT_COLORS[draggingPiece.id % CAT_COLORS.length],
-                }}
-              />
-            ))}
+            <CatPiece
+              cells={draggingPiece.cells}
+              cell={cellPx}
+              color={CAT_COLORS[draggingPiece.id % CAT_COLORS.length]}
+            />
           </span>
         )}
       </div>
@@ -400,5 +387,133 @@ export default function CatsGame() {
         </div>
       </div>
     </div>
+  );
+}
+
+// Renders a polyomino piece as a curled-up cat: rounded body segments, with the
+// topmost-leftmost cell drawn as a head with ears, eyes and a nose.
+function CatPiece({
+  cells,
+  cell,
+  color,
+  opacity = 1,
+  gap = 4,
+}: {
+  cells: Cell[];
+  cell: number;
+  color: string;
+  opacity?: number;
+  gap?: number;
+}) {
+  const seg = cell - gap;
+  const inset = gap / 2;
+  const radius = Math.max(4, cell * 0.34);
+  const ear = seg * 0.3; // ear height
+  const earHalf = ear * 0.55;
+  const eye = Math.max(2, seg * 0.11);
+  const shade = `inset 0 ${-Math.max(2, seg * 0.07)}px 0 rgba(0,0,0,0.14)`;
+  // Head = topmost row, leftmost in that row.
+  const head = cells.reduce((a, b) =>
+    b.dy < a.dy || (b.dy === a.dy && b.dx < a.dx) ? b : a,
+  );
+  const Ear = (sidePos: { left: number } | { right: number }) => (
+    <span
+      className="absolute"
+      style={{
+        ...sidePos,
+        top: 0,
+        width: 0,
+        height: 0,
+        borderLeft: `${earHalf}px solid transparent`,
+        borderRight: `${earHalf}px solid transparent`,
+        borderBottom: `${ear}px solid ${color}`,
+      }}
+    />
+  );
+  return (
+    <>
+      {cells.map((c, i) => {
+        const left = c.dx * cell + inset;
+        const top = c.dy * cell + inset;
+        const isHead = c.dx === head.dx && c.dy === head.dy;
+        if (!isHead) {
+          return (
+            <span
+              key={i}
+              className="absolute"
+              style={{
+                left,
+                top,
+                width: seg,
+                height: seg,
+                background: color,
+                opacity,
+                borderRadius: radius,
+                boxShadow: shade,
+              }}
+            />
+          );
+        }
+        return (
+          <span
+            key={i}
+            className="absolute"
+            style={{ left, top, width: seg, height: seg, opacity }}
+          >
+            {Ear({ left: seg * 0.05 })}
+            {Ear({ right: seg * 0.05 })}
+            {/* head body, dropped slightly so the ears poke above it */}
+            <span
+              className="absolute"
+              style={{
+                left: 0,
+                top: earHalf,
+                width: seg,
+                height: seg - earHalf,
+                background: color,
+                borderRadius: radius,
+                boxShadow: shade,
+              }}
+            />
+            {/* eyes */}
+            <span
+              className="absolute"
+              style={{
+                left: seg * 0.27,
+                top: seg * 0.48,
+                width: eye,
+                height: eye * 1.25,
+                background: "#1f2937",
+                borderRadius: "50%",
+              }}
+            />
+            <span
+              className="absolute"
+              style={{
+                right: seg * 0.27,
+                top: seg * 0.48,
+                width: eye,
+                height: eye * 1.25,
+                background: "#1f2937",
+                borderRadius: "50%",
+              }}
+            />
+            {/* nose */}
+            <span
+              className="absolute"
+              style={{
+                left: "50%",
+                top: seg * 0.64,
+                width: eye * 0.9,
+                height: eye * 0.7,
+                background: "#9d174d",
+                borderRadius: "50%",
+                transform: "translateX(-50%)",
+              }}
+            />
+          </span>
+        );
+      })}
+    </>
   );
 }

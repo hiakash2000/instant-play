@@ -14,7 +14,7 @@ const MAZE = [
   "#....#...#....#",
   "###.##...##.###",
   "#.....# #.....#",
-  "###.##.#.##.###",
+  "###.##...##.###",
   "#....#...#....#",
   "#.##.#####.##.#",
   "#.............#",
@@ -145,6 +145,7 @@ export default function PacmanGame() {
   const ghostMoveCounter = useRef(0);
   const levelRef = useRef(1);
   const scoreRef = useRef(0);
+  const frameRef = useRef(0);
   const phaseRef = useRef(phase);
 
   useEffect(() => {
@@ -182,6 +183,7 @@ export default function PacmanGame() {
   useEffect(() => {
     if (phase !== "playing") return;
     const id = window.setInterval(() => {
+      frameRef.current += 1;
       const p = pac.current;
       // Pacman: try queued direction first, fall back to current.
       const tryMove = (d: Dir) => {
@@ -213,15 +215,36 @@ export default function PacmanGame() {
       // Ghosts move every other tick.
       ghostMoveCounter.current = 1 - ghostMoveCounter.current;
       if (ghostMoveCounter.current === 0) {
-        for (const g of ghosts.current) {
-          const dir = ghostNextDir(g.x, g.y, g.dir, p.x, p.y);
+        // Each ghost chases a different target so they spread out and surround
+        // Pac-Man instead of all piling onto the same tile (which made the red
+        // ghost vanish under the others).
+        const [pdx, pdy] = step(p.dir);
+        ghosts.current.forEach((g, i) => {
+          let tx = p.x;
+          let ty = p.y;
+          if (i === 1) {
+            // Ambush a few tiles ahead of Pac-Man.
+            tx = p.x + pdx * 4;
+            ty = p.y + pdy * 4;
+          } else if (i === 2) {
+            // Flank from behind.
+            tx = p.x - pdx * 3;
+            ty = p.y - pdy * 3;
+          } else if (i === 3) {
+            // Back off to a corner when close, chase when far.
+            if (Math.abs(g.x - p.x) + Math.abs(g.y - p.y) <= 6) {
+              tx = 1;
+              ty = ROWS - 2;
+            }
+          }
+          const dir = ghostNextDir(g.x, g.y, g.dir, tx, ty);
           g.dir = dir;
           const [dx, dy] = step(dir);
           if (!isWall(MAZE, g.x + dx, g.y + dy)) {
             g.x += dx;
             g.y += dy;
           }
-        }
+        });
       }
 
       // Collision
@@ -308,9 +331,9 @@ export default function PacmanGame() {
   }, []);
 
   return (
-    <div className="grid gap-10 px-4 sm:px-0 lg:grid-cols-[auto_1fr]">
+    <div className="flex flex-col gap-8 px-4 sm:px-0">
       <div className="flex flex-col gap-4">
-        <ResponsivePlayfield width={WIDTH} height={HEIGHT}>
+        <ResponsivePlayfield maximize width={WIDTH} height={HEIGHT}>
         <button
           type="button"
           onPointerDown={onBoardPointerDown}
@@ -350,26 +373,64 @@ export default function PacmanGame() {
               ) : null,
             ),
           )}
-          <span
-            className="absolute rounded-full"
-            style={{
-              left: pac.current.x * CELL + 3,
-              top: pac.current.y * CELL + 3,
-              width: CELL - 6,
-              height: CELL - 6,
-              background: "#facc15",
-            }}
-            aria-hidden
-          />
+          {(() => {
+            const DIR_DEG: Record<string, number> = {
+              right: 0,
+              down: 90,
+              left: 180,
+              up: 270,
+            };
+            const facing = DIR_DEG[pac.current.dir ?? "right"] ?? 0;
+            // Chomp: mouth opens and closes while moving; held open otherwise.
+            const open = phase !== "playing" || frameRef.current % 2 === 0;
+            const half = open ? 38 : 4; // half-angle of the mouth wedge
+            return (
+              <span
+                className="absolute"
+                style={{
+                  left: pac.current.x * CELL + 3,
+                  top: pac.current.y * CELL + 3,
+                  width: CELL - 6,
+                  height: CELL - 6,
+                  borderRadius: "50%",
+                  // Yellow disc with a wedge cut out for the mouth (the gap
+                  // shows the dark maze behind it). Centered on the right edge,
+                  // then rotated to face the direction of travel.
+                  background: `conic-gradient(from ${90 - half}deg, transparent 0 ${2 * half}deg, #facc15 ${2 * half}deg 360deg)`,
+                  transform: `rotate(${facing}deg)`,
+                  transformOrigin: "center",
+                }}
+                aria-hidden
+              >
+                {/* eye */}
+                <span
+                  className="absolute rounded-full"
+                  style={{
+                    left: "44%",
+                    top: "16%",
+                    width: 3,
+                    height: 3,
+                    background: "#020617",
+                  }}
+                />
+              </span>
+            );
+          })()}
           {ghosts.current.map((g, i) => {
             const GHOST_COLORS = ["#ef4444", "#22d3ee", "#f472b6", "#fb923c"];
+            // If ghosts land on the same tile, nudge the later ones so the one
+            // underneath (e.g. the red ghost) is never fully covered.
+            const overlap = ghosts.current
+              .slice(0, i)
+              .filter((o) => o.x === g.x && o.y === g.y).length;
+            const shift = overlap * 6;
             return (
               <span
                 key={`g-${i}`}
                 className="absolute rounded-t-full"
                 style={{
-                  left: g.x * CELL + 3,
-                  top: g.y * CELL + 3,
+                  left: g.x * CELL + 3 + shift,
+                  top: g.y * CELL + 3 + shift,
                   width: CELL - 6,
                   height: CELL - 6,
                   background: GHOST_COLORS[i % GHOST_COLORS.length],

@@ -17,6 +17,14 @@ const PIPE_SPEED = 2.2;
 const PIPE_SPACING = 220; // horizontal distance between pipes
 const TICK_MS = 16;
 
+// Mario-style pipe styling: a shaded green cylinder with a wider rim at the
+// mouth. The left-to-right gradient gives the glossy cylindrical highlight.
+const PIPE_BODY_BG =
+  "linear-gradient(90deg, #0f3d18 0%, #1e8a3a 8%, #3ad05a 16%, #b7f7c8 26%, #43d165 42%, #25b347 64%, #178a36 84%, #0f3d18 100%)";
+const PIPE_BORDER = "2px solid #0a2e12";
+const PIPE_RIM_H = 26;
+const PIPE_RIM_OVERHANG = 6;
+
 type Pipe = { x: number; gapY: number; passed: boolean };
 type Phase = "idle" | "playing" | "over";
 
@@ -152,30 +160,65 @@ export default function FlappyGame() {
             className="absolute left-0 right-0 bottom-0"
             style={{ height: 12, background: "#a16207" }}
           />
-          {pipes.current.map((p, i) => (
-            <span key={i}>
-              <span
-                className="absolute"
-                style={{
-                  left: p.x,
-                  top: 0,
-                  width: PIPE_W,
-                  height: p.gapY,
-                  background: "#22c55e",
-                }}
-              />
-              <span
-                className="absolute"
-                style={{
-                  left: p.x,
-                  top: p.gapY + PIPE_GAP,
-                  width: PIPE_W,
-                  height: HEIGHT - (p.gapY + PIPE_GAP),
-                  background: "#22c55e",
-                }}
-              />
-            </span>
-          ))}
+          {pipes.current.map((p, i) => {
+            const bottomTop = p.gapY + PIPE_GAP;
+            return (
+              <span key={i}>
+                {/* top pipe shaft */}
+                <span
+                  className="absolute"
+                  style={{
+                    left: p.x,
+                    top: 0,
+                    width: PIPE_W,
+                    height: Math.max(0, p.gapY - PIPE_RIM_H),
+                    background: PIPE_BODY_BG,
+                    borderLeft: PIPE_BORDER,
+                    borderRight: PIPE_BORDER,
+                  }}
+                />
+                {/* top pipe rim (mouth) */}
+                <span
+                  className="absolute"
+                  style={{
+                    left: p.x - PIPE_RIM_OVERHANG,
+                    top: p.gapY - PIPE_RIM_H,
+                    width: PIPE_W + PIPE_RIM_OVERHANG * 2,
+                    height: PIPE_RIM_H,
+                    background: PIPE_BODY_BG,
+                    border: PIPE_BORDER,
+                    borderRadius: 3,
+                  }}
+                />
+                {/* bottom pipe rim (mouth) */}
+                <span
+                  className="absolute"
+                  style={{
+                    left: p.x - PIPE_RIM_OVERHANG,
+                    top: bottomTop,
+                    width: PIPE_W + PIPE_RIM_OVERHANG * 2,
+                    height: PIPE_RIM_H,
+                    background: PIPE_BODY_BG,
+                    border: PIPE_BORDER,
+                    borderRadius: 3,
+                  }}
+                />
+                {/* bottom pipe shaft */}
+                <span
+                  className="absolute"
+                  style={{
+                    left: p.x,
+                    top: bottomTop + PIPE_RIM_H,
+                    width: PIPE_W,
+                    height: Math.max(0, HEIGHT - (bottomTop + PIPE_RIM_H)),
+                    background: PIPE_BODY_BG,
+                    borderLeft: PIPE_BORDER,
+                    borderRight: PIPE_BORDER,
+                  }}
+                />
+              </span>
+            );
+          })}
           <span
             className="absolute"
             style={{

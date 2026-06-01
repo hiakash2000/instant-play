@@ -176,9 +176,9 @@ export default function FlowFreeGame() {
   }, [allConnected]);
 
   return (
-    <div className="grid gap-10 px-4 sm:px-0 lg:grid-cols-[auto_1fr]">
+    <div className="flex flex-col gap-8 px-4 sm:px-0">
       <div className="flex flex-col gap-4">
-        <ResponsivePlayfield width={level.size * CELL} height={level.size * CELL}>
+        <ResponsivePlayfield maximize width={level.size * CELL} height={level.size * CELL}>
         <div
           className="relative h-full w-full border border-line bg-surface select-none"
           onPointerUp={endDrag}

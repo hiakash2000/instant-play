@@ -83,6 +83,8 @@ export default function JumpUpGame() {
   const highestY = useRef(charY.current);
   const climb = useRef(0);
   const pressed = useRef({ left: false, right: false });
+  const boardRef = useRef<HTMLButtonElement>(null);
+  const steerPointerId = useRef<number | null>(null);
   const phaseRef = useRef(phase);
 
   useEffect(() => {
@@ -202,35 +204,48 @@ export default function JumpUpGame() {
     };
   }, [start]);
 
-  const applyTouchDir = useCallback((e: React.PointerEvent<HTMLButtonElement>) => {
-    const rect = e.currentTarget.getBoundingClientRect();
-    const x = e.clientX - rect.left;
-    const left = x < rect.width / 2;
+  const applyTouchDir = useCallback((clientX: number) => {
+    const el = boardRef.current;
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    const left = clientX - rect.left < rect.width / 2;
     pressed.current.left = left;
     pressed.current.right = !left;
   }, []);
   const onBoardPointerDown = useCallback(
     (e: React.PointerEvent<HTMLButtonElement>) => {
       e.preventDefault();
-      try {
-        e.currentTarget.setPointerCapture(e.pointerId);
-      } catch {}
       if (phaseRef.current !== "playing") start();
-      applyTouchDir(e);
+      steerPointerId.current = e.pointerId;
+      applyTouchDir(e.clientX);
     },
     [start, applyTouchDir],
   );
-  const onBoardPointerMove = useCallback(
-    (e: React.PointerEvent<HTMLButtonElement>) => {
-      if (phaseRef.current !== "playing") return;
-      if (e.pointerType === "touch" || e.buttons > 0) applyTouchDir(e);
-    },
-    [applyTouchDir],
-  );
-  const endTouch = useCallback(() => {
-    pressed.current.left = false;
-    pressed.current.right = false;
-  }, []);
+
+  // Track steering at the window level so the hold survives the finger drifting
+  // off the board, and so we don't rely on setPointerCapture. Capturing a touch
+  // pointer makes iOS Safari fire a spurious `pointercancel`, which used to
+  // freeze the controls (the character stopped responding to left/right on
+  // phones). We release only on a real `pointerup` so that even if a stray
+  // `pointercancel` arrives, the hold keeps working until the finger lifts.
+  useEffect(() => {
+    const onMove = (e: PointerEvent) => {
+      if (steerPointerId.current !== e.pointerId) return;
+      applyTouchDir(e.clientX);
+    };
+    const onRelease = (e: PointerEvent) => {
+      if (steerPointerId.current !== e.pointerId) return;
+      steerPointerId.current = null;
+      pressed.current.left = false;
+      pressed.current.right = false;
+    };
+    window.addEventListener("pointermove", onMove);
+    window.addEventListener("pointerup", onRelease);
+    return () => {
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointerup", onRelease);
+    };
+  }, [applyTouchDir]);
 
   const viewY = highestY.current - DISPLAY_CHAR_Y;
   const charScreenY = charY.current - viewY;
@@ -240,12 +255,9 @@ export default function JumpUpGame() {
       <div className="flex flex-col gap-4">
         <ResponsivePlayfield width={WIDTH} height={HEIGHT}>
         <button
+          ref={boardRef}
           type="button"
           onPointerDown={onBoardPointerDown}
-          onPointerMove={onBoardPointerMove}
-          onPointerUp={endTouch}
-          onPointerCancel={endTouch}
-          onPointerLeave={endTouch}
           className="relative h-full w-full overflow-hidden border border-line bg-surface select-none touch-none"
           style={{ touchAction: "none" }}
           aria-label="Jump"

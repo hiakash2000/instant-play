@@ -167,9 +167,9 @@ export default function DuckHuntGame() {
   const seconds = Math.ceil(timeLeft / 1000);
 
   return (
-    <div className="grid gap-10 px-4 sm:px-0 lg:grid-cols-[auto_1fr]">
+    <div className="flex flex-col gap-8 px-4 sm:px-0">
       <div className="flex flex-col gap-4">
-        <ResponsivePlayfield width={WIDTH} height={HEIGHT}>
+        <ResponsivePlayfield maximize width={WIDTH} height={HEIGHT}>
         <button
           type="button"
           onPointerDown={onBoardClick}
@@ -279,7 +279,7 @@ export default function DuckHuntGame() {
       </div>
 
       <div className="flex flex-col gap-8">
-        <div className="grid grid-cols-3 gap-px overflow-hidden border border-line bg-line">
+        <div className="grid grid-cols-2 gap-px overflow-hidden border border-line bg-line">
           <div className="bg-background p-6">
             <p className="font-mono text-xs uppercase tracking-[0.2em] text-muted">
               Hits
@@ -290,7 +290,7 @@ export default function DuckHuntGame() {
             <p className="font-mono text-xs uppercase tracking-[0.2em] text-muted">
               Misses
             </p>
-            <p className="mt-3 font-serif text-5xl text-muted">{misses}</p>
+            <p className="mt-3 font-serif text-5xl">{misses}</p>
           </div>
           <div className="bg-background p-6">
             <p className="font-mono text-xs uppercase tracking-[0.2em] text-muted">
@@ -298,13 +298,12 @@ export default function DuckHuntGame() {
             </p>
             <p className="mt-3 font-serif text-5xl text-accent">{seconds}</p>
           </div>
-        </div>
-
-        <div className="border border-line p-6">
-          <p className="font-mono text-xs uppercase tracking-[0.2em] text-muted">
-            Best
-          </p>
-          <p className="mt-3 font-serif text-4xl text-accent">{best}</p>
+          <div className="bg-background p-6">
+            <p className="font-mono text-xs uppercase tracking-[0.2em] text-muted">
+              Best
+            </p>
+            <p className="mt-3 font-serif text-5xl text-accent">{best}</p>
+          </div>
         </div>
 
         <div className="flex flex-col gap-2 border border-line p-6 text-sm text-muted">
