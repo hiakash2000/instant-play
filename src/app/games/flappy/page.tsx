@@ -1,10 +1,5 @@
-import type { Metadata } from "next";
 import MobileFullscreen from "../MobileFullscreen";
 import FlappyGame from "./FlappyGame";
-
-export const metadata: Metadata = {
-  title: "Flappy · GetInstantPlay",
-};
 
 export default function Page() {
   return (

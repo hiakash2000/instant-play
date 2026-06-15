@@ -1,10 +1,5 @@
-import type { Metadata } from "next";
 import MobileFullscreen from "../MobileFullscreen";
 import TetrisGame from "./TetrisGame";
-
-export const metadata: Metadata = {
-  title: "Tetris · GetInstantPlay",
-};
 
 export default function Page() {
   return (

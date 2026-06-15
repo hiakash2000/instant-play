@@ -1,6 +1,13 @@
 @import "tailwindcss";
 
 :root {
+  /* Loaded via <link> in index.html (Google Fonts). */
+  --font-geist-sans: "Geist", system-ui, sans-serif;
+  --font-geist-mono: "Geist Mono", ui-monospace, monospace;
+  --font-instrument-serif: "Instrument Serif", Georgia, serif;
+}
+
+:root {
   --background: #0a0a0a;
   --foreground: #f5f5f4;
   --muted: #8a8a87;

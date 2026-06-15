@@ -1,10 +1,5 @@
-import type { Metadata } from "next";
 import MobileFullscreen from "../MobileFullscreen";
 import DuckHuntGame from "./DuckHuntGame";
-
-export const metadata: Metadata = {
-  title: "Duck Hunt · GetInstantPlay",
-};
 
 export default function Page() {
   return (

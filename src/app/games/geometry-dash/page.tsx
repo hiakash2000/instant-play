@@ -1,10 +1,5 @@
-import type { Metadata } from "next";
 import MobileFullscreen from "../MobileFullscreen";
 import GeometryDashGame from "./GeometryDashGame";
-
-export const metadata: Metadata = {
-  title: "Geometry Dash · GetInstantPlay",
-};
 
 export default function Page() {
   return (
