@@ -1,11 +1,9 @@
 @import "tailwindcss";
 
-:root {
-  /* Loaded via <link> in index.html (Google Fonts). */
-  --font-geist-sans: "Geist", system-ui, sans-serif;
-  --font-geist-mono: "Geist Mono", ui-monospace, monospace;
-  --font-instrument-serif: "Instrument Serif", Georgia, serif;
-}
+/*
+ * --font-geist-sans / --font-geist-mono / --font-instrument-serif are provided
+ * by next/font (self-hosted) via the variable classes on <html> in layout.tsx.
+ */
 
 :root {
   --background: #0a0a0a;

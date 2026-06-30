@@ -1,5 +1,10 @@
+import type { Metadata } from "next";
 import MobileFullscreen from "../MobileFullscreen";
 import TicTacToeBoard from "./TicTacToeBoard";
+
+export const metadata: Metadata = {
+  title: "Tic Tac Toe",
+};
 
 export default function Page() {
   return (

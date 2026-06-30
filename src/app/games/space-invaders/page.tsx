@@ -1,5 +1,10 @@
+import type { Metadata } from "next";
 import MobileFullscreen from "../MobileFullscreen";
 import SpaceInvadersGame from "./SpaceInvadersGame";
+
+export const metadata: Metadata = {
+  title: "Space Invaders",
+};
 
 export default function Page() {
   return (

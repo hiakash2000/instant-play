@@ -1,5 +1,10 @@
+import type { Metadata } from "next";
 import MobileFullscreen from "../MobileFullscreen";
 import DinoGame from "./DinoGame";
+
+export const metadata: Metadata = {
+  title: "Dino",
+};
 
 export default function Page() {
   return (

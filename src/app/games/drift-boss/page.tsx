@@ -1,5 +1,10 @@
+import type { Metadata } from "next";
 import MobileFullscreen from "../MobileFullscreen";
 import DriftBossGame from "./DriftBossGame";
+
+export const metadata: Metadata = {
+  title: "Drift Boss",
+};
 
 export default function Page() {
   return (

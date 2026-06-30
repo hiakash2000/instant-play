@@ -1,5 +1,10 @@
+import type { Metadata } from "next";
 import MobileFullscreen from "../MobileFullscreen";
 import FlowFreeGame from "./FlowFreeGame";
+
+export const metadata: Metadata = {
+  title: "Flow Free",
+};
 
 export default function Page() {
   return (

@@ -1,4 +1,6 @@
-import { Link } from "react-router-dom";
+"use client";
+
+import Link from "next/link";
 import { useEffect, useState } from "react";
 
 type Game = {
@@ -325,7 +327,7 @@ export default function Home() {
                 }
               >
                 <Link
-                  to={`/games/${game.slug}`}
+                  href={`/games/${game.slug}`}
                   className="group relative flex h-full flex-col gap-5 overflow-hidden rounded-xl border border-line bg-surface p-5 transition-all duration-200 hover:-translate-y-0.5 hover:border-[color:var(--card-hue)] hover:shadow-[0_10px_30px_-12px_var(--card-hue)]"
                 >
                   <span
