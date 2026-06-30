@@ -1,10 +1,5 @@
-import type { Metadata } from "next";
 import MobileFullscreen from "../MobileFullscreen";
 import RoadFighterGame from "./RoadFighterGame";
-
-export const metadata: Metadata = {
-  title: "Road Fighter",
-};
 
 export default function Page() {
   return (

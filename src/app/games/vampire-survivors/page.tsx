@@ -1,10 +1,5 @@
-import type { Metadata } from "next";
 import MobileFullscreen from "../MobileFullscreen";
 import VampireSurvivorsGame from "./VampireSurvivorsGame";
-
-export const metadata: Metadata = {
-  title: "Vampire Survivors",
-};
 
 export default function Page() {
   return (

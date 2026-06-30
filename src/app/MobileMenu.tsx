@@ -1,6 +1,4 @@
-"use client";
-
-import Link from "next/link";
+import { Link } from "react-router-dom";
 import { useEffect, useState } from "react";
 import AboutMe from "./AboutMe";
 import ThemeToggle from "./ThemeToggle";
@@ -72,7 +70,7 @@ export default function MobileMenu() {
             <ul className="mt-8 flex flex-col gap-6 border-t border-line pt-6">
               <li>
                 <Link
-                  href="/"
+                  to="/"
                   onClick={() => setOpen(false)}
                   className="font-mono text-xs uppercase tracking-[0.2em] text-muted hover:text-foreground"
                 >

@@ -1,10 +1,5 @@
-import type { Metadata } from "next";
 import MobileFullscreen from "../MobileFullscreen";
 import CatsGame from "./CatsGame";
-
-export const metadata: Metadata = {
-  title: "Cats Organized Neatly",
-};
 
 export default function Page() {
   return (
