@@ -45,26 +45,26 @@ export default function AboutMe() {
             className="flex max-h-full w-full max-w-xl flex-col overflow-hidden rounded-xl border border-accent/40 bg-background shadow-[0_24px_80px_-20px_rgba(0,0,0,0.6)] ring-1 ring-accent/10"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex shrink-0 items-start justify-between gap-4 border-b border-line px-8 pb-5 pt-6 sm:px-10 sm:pt-8">
-              <div>
+            <div className="shrink-0 border-b border-line px-8 pb-5 pt-6 sm:px-10 sm:pt-8">
+              <div className="flex items-center justify-between gap-4">
                 <p className="font-mono text-xs uppercase tracking-[0.2em] text-muted">
                   About
                 </p>
-                <h2
-                  id="about-title"
-                  className="mt-3 font-serif text-4xl tracking-tight"
+                <button
+                  type="button"
+                  onClick={() => setOpen(false)}
+                  className="-m-3 p-3 font-mono text-xs uppercase tracking-[0.2em] text-muted hover:text-foreground"
+                  aria-label="Close"
                 >
-                  Akash <span className="italic text-accent">Kumar</span>
-                </h2>
+                  Close
+                </button>
               </div>
-              <button
-                type="button"
-                onClick={() => setOpen(false)}
-                className="-m-3 p-3 font-mono text-xs uppercase tracking-[0.2em] text-muted hover:text-foreground"
-                aria-label="Close"
+              <h2
+                id="about-title"
+                className="mt-3 whitespace-nowrap font-serif text-4xl tracking-tight"
               >
-                Close
-              </button>
+                Akash <span className="italic text-accent">Kumar</span>
+              </h2>
             </div>
 
             <div
